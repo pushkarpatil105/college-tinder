@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>College Match Demo</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-card: #020617;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.12);
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border-subtle: #1f2937;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1f2937, #020617 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(15, 23, 42, 0.92);
+      border-radius: 18px;
+      border: 1px solid #1f2937;
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(148, 163, 184, 0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 18px 24px;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: radial-gradient(circle at top left, #22c55e20, transparent 60%);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, #bbf7d0, #22c55e 60%, #16a34a);
+      box-shadow:
+        0 0 0 4px var(--accent-soft),
+        0 10px 20px rgba(34, 197, 94, 0.4);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      font-size: 18px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.2);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 0;
+    }
+
+    @media (max-width: 880px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .left {
+      padding: 22px 24px 24px;
+      border-right: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .right {
+      padding: 22px 20px 24px;
+      background: radial-gradient(circle at top, #111827, #020617 58%);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: .03em;
+    }
+
+    .subtitle {
+      margin-top: 8px;
+      color: var(--text-muted);
+      font-size: 13px;
+      max-width: 560px;
+    }
+
+    .pill-row {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tech-pill {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: var(--text-muted);
+    }
+
+    .sections {
+      margin-top: 18px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      border-radius: 14px;
+      background: radial-gradient(circle at top left, #111827, #020617 75%);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 14px 14px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at top, rgba(34, 197, 94, 0.08), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-kicker {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .step-tag {
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 1);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: var(--text-muted);
+    }
+
+    label {
+      display: block;
+      margin-top: 8px;
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-main);
+      padding: 7px 9px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #6b7280;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-soft), 0 0 0 1px rgba(15, 23, 42, 0.6);
+      background: #020617;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    button {
+      margin-top: 10px;
+      border-radius: 999px;
+      border: none;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #022c22;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow:
+        0 10px 25px rgba(22, 163, 74, 0.5),
+        0 0 0 1px rgba(15, 23, 42, 0.9);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+    }
+
+    button span.dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #bbf7d0;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow:
+        0 14px 30px rgba(22, 163, 74, 0.6),
+        0 0 0 1px rgba(15, 23, 42, 0.9);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow:
+        0 8px 18px rgba(22, 163, 74, 0.55),
+        0 0 0 1px rgba(15, 23, 42, 0.9);
+    }
+
+    .hint {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .response-block {
+      margin-top: 9px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 8px 9px;
+    }
+
+    .response-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    pre {
+      margin: 0;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      color: #e5e7eb;
+      max-height: 150px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .cluster-card {
+      border-radius: 14px;
+      border: 1px dashed rgba(75, 85, 99, 0.9);
+      padding: 10px 10px 12px;
+      margin-bottom: 10px;
+      background: radial-gradient(circle at top, rgba(34, 197, 94, 0.04), transparent 60%);
+    }
+
+    .cluster-title {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .cluster-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .pill-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      font-size: 11px;
+      margin-top: 6px;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .dot-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    .stat-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .stat {
+      border-radius: 10px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 8px 8px 7px;
+      background: rgba(15, 23, 42, 0.97);
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .stat-value {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stat-desc {
+      font-size: 10px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .log-title {
+      font-size: 12px;
+      font-weight: 500;
+      margin-top: 12px;
+      margin-bottom: 6px;
+    }
+
+    .log-box {
+      border-radius: 10px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      background: rgba(15, 23, 42, 0.97);
+      padding: 8px;
+      font-size: 11px;
+      max-height: 190px;
+      overflow: auto;
+    }
+
+    .log-line {
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .log-line strong {
+      color: var(--accent);
+    }
+
+    .danger {
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="logo-dot"></div>
+        <div class="brand-text">
+          <div class="brand-title">College Match Demo</div>
+          <div class="brand-sub">MongoDB Atlas · Node.js · Express</div>
+        </div>
+      </div>
+      <div class="badge">
+        <span class="badge-dot"></span>
+        Atlas Hackathon Ready
+      </div>
+    </header>
+
+    <main>
+      <section class="left">
+        <h1>Build a college-only match in minutes.</h1>
+        <p class="subtitle">
+          Register with a <strong>.ac.in</strong> email, attach a simple profile, record likes/dislikes,
+          and pull documents directly from MongoDB Atlas collections.
+        </p>
+
+        <div class="pill-row">
+          <div class="tech-pill">users · profiles · swipes</div>
+          <div class="tech-pill">Node.js + Express</div>
+          <div class="tech-pill">Official MongoDB Driver</div>
+        </div>
+
+        <div class="sections">
+          <!-- Register -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">1 · Register user</div>
+                <div class="card-kicker">Only college emails ending with <strong>.ac.in</strong>.</div>
+              </div>
+              <div class="step-tag">Creates document in <strong>users</strong></div>
+            </div>
+
+            <label for="regName">Name</label>
+            <input id="regName" type="text" placeholder="Your name" />
+
+            <label for="regEmail">College Email (.ac.in)</label>
+            <input id="regEmail" type="email" placeholder="you@college.ac.in" />
+
+            <button onclick="registerUser()">
+              <span class="dot"></span>
+              Register user
+            </button>
+
+            <div class="hint">
+              Tip: Try a non‑.ac.in email to see validation from the backend.
+            </div>
+
+            <div class="response-block">
+              <div class="response-label">Server response</div>
+              <pre id="regResult">Waiting for request…</pre>
+            </div>
+          </div>
+
+          <!-- Profile -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">2 · Save profile</div>
+                <div class="card-kicker">Attach interests and a short bio to the same user.</div>
+              </div>
+              <div class="step-tag">Upsert in <strong>profiles</strong></div>
+            </div>
+
+            <label for="profUserId">User ID (from step 1)</label>
+            <input id="profUserId" type="text" placeholder="Paste userId returned above" />
+
+            <label for="profAge">Age</label>
+            <input id="profAge" type="number" placeholder="20" />
+
+            <label for="profInterests">Interests</label>
+            <input id="profInterests" type="text" placeholder="music, coding, football" />
+
+            <label for="profBio">Bio</label>
+            <textarea id="profBio" rows="3" placeholder="Short description about you"></textarea>
+
+            <button onclick="saveProfile()">
+              <span class="dot"></span>
+              Save profile
+            </button>
+
+            <div class="hint">
+              Profile documents are linked back to users with <code>userId</code> as an ObjectId.
+            </div>
+
+            <div class="response-block">
+              <div class="response-label">Server response</div>
+              <pre id="profResult">Waiting for request…</pre>
+            </div>
+          </div>
+
+          <!-- Swipe -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">3 · Swipe / like</div>
+                <div class="card-kicker">Record simple likes / dislikes between two users.</div>
+              </div>
+              <div class="step-tag">Inserts into <strong>swipes</strong></div>
+            </div>
+
+            <label for="swipeFrom">From userId (who swipes)</label>
+            <input id="swipeFrom" type="text" placeholder="userId of swiper" />
+
+            <label for="swipeTo">To userId (target user)</label>
+            <input id="swipeTo" type="text" placeholder="userId of target" />
+
+            <label for="swipeAction">Action</label>
+            <select id="swipeAction">
+              <option value="like">like</option>
+              <option value="dislike">dislike</option>
+            </select>
+
+            <button onclick="sendSwipe()">
+              <span class="dot"></span>
+              Save swipe
+            </button>
+
+            <div class="hint">
+              Each swipe becomes one document in <code>swipes</code>, with fromUserId, toUserId and action.
+            </div>
+
+            <div class="response-block">
+              <div class="response-label">Server response</div>
+              <pre id="swipeResult">Waiting for request…</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="right">
+        <div class="cluster-card">
+          <div class="cluster-title">MongoDB Atlas view</div>
+          <div class="cluster-sub">
+            While you click around, open Atlas &gt; Browse Collections to watch
+            <strong>users</strong>, <strong>profiles</strong>, and <strong>swipes</strong> fill with documents.
+          </div>
+          <div class="pill-inline">
+            <span class="dot-green"></span>
+            Live CRUD from the browser through Node + Express
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="stat-label">Collections</div>
+            <div class="stat-value">3</div>
+            <div class="stat-desc">users, profiles, swipes</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Stack</div>
+            <div class="stat-value">NEH</div>
+            <div class="stat-desc">Node · Express · HTML</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Driver</div>
+            <div class="stat-value">Official</div>
+            <div class="stat-desc">MongoDB Node.js driver</div>
+          </div>
+        </div>
+
+        <div class="log-title">Request log (demo)</div>
+        <div class="log-box" id="logBox">
+          <div class="log-line">Ready. Trigger any action on the left to see JSON responses.</div>
+        </div>
+
+        <div class="log-title">Quick demo script</div>
+        <div class="log-box">
+          <div class="log-line"><strong>1.</strong> Register two users with .ac.in emails.</div>
+          <div class="log-line"><strong>2.</strong> Copy userId from the first response into “Save profile”.</div>
+          <div class="log-line"><strong>3.</strong> Create at least one swipe (like).</div>
+          <div class="log-line"><strong>4.</strong> In Atlas, open each collection to show documents in real time.</div>
+          <div class="log-line danger"><strong>Tip:</strong> If something fails, the JSON error from Node appears in the response boxes and the log.</div>
+        </div>
+
+        <div class="log-title">Data snapshots</div>
+        <div class="log-box">
+          <button style="width:100%;justify-content:center;margin-top:0;margin-bottom:6px;"
+                  onclick="loadUsers()">
+            <span class="dot"></span>
+            Load all users
+          </button>
+          <pre id="usersList" style="margin-top:6px; max-height:110px;">Click to fetch users from MongoDB…</pre>
+
+          <button style="width:100%;justify-content:center;margin-top:10px;margin-bottom:6px;"
+                  onclick="loadSwipes()">
+            <span class="dot"></span>
+            Load all swipes
+          </button>
+          <pre id="swipesList" style="margin-top:6px; max-height:110px;">Click to fetch swipes from MongoDB…</pre>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    function log(message, isError) {
+      const box = document.getElementById('logBox');
+      const line = document.createElement('div');
+      line.className = 'log-line' + (isError ? ' danger' : '');
+      const now = new Date().toLocaleTimeString();
+      line.innerHTML = '<strong>[' + now + ']</strong> ' + message;
+      box.prepend(line);
+    }
+
+    async function postJSON(url, data) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        const msg = json && json.error ? json.error : 'Unknown error';
+        throw new Error(msg);
+      }
+      return json;
+    }
+
+    async function registerUser() {
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const resultElem = document.getElementById('regResult');
+      resultElem.textContent = 'Sending request…';
+
+      try {
+        const data = await postJSON('/api/register', { name, email });
+        resultElem.textContent = JSON.stringify(data, null, 2);
+        log('Registered user with email ' + email);
+      } catch (err) {
+        resultElem.textContent = 'Error: ' + err.message;
+        log('Register failed: ' + err.message, true);
+      }
+    }
+
+    async function saveProfile() {
+      const userId = document.getElementById('profUserId').value.trim();
+      const ageValue = document.getElementById('profAge').value.trim();
+      const age = ageValue ? Number(ageValue) : null;
+      const interests = document.getElementById('profInterests').value.trim();
+      const bio = document.getElementById('profBio').value.trim();
+      const resultElem = document.getElementById('profResult');
+      resultElem.textContent = 'Sending request…';
+
+      try {
+        const data = await postJSON('/api/profile', {
+          userId,
+          age,
+          interests,
+          bio
+        });
+        resultElem.textContent = JSON.stringify(data, null, 2);
+        log('Saved profile for userId ' + userId);
+      } catch (err) {
+        resultElem.textContent = 'Error: ' + err.message;
+        log('Profile save failed: ' + err.message, true);
+      }
+    }
+
+    async function sendSwipe() {
+      const fromUserId = document.getElementById('swipeFrom').value.trim();
+      const toUserId = document.getElementById('swipeTo').value.trim();
+      const action = document.getElementById('swipeAction').value;
+      const resultElem = document.getElementById('swipeResult');
+      resultElem.textContent = 'Sending request…';
+
+      try {
+        const data = await postJSON('/api/swipe', {
+          fromUserId,
+          toUserId,
+          action
+        });
+        resultElem.textContent = JSON.stringify(data, null, 2);
+        log('Swipe "' + action + '" from ' + fromUserId + ' to ' + toUserId);
+      } catch (err) {
+        resultElem.textContent = 'Error: ' + err.message;
+        log('Swipe failed: ' + err.message, true);
+      }
+    }
+
+    async function loadUsers() {
+      const elem = document.getElementById('usersList');
+      elem.textContent = 'Loading users…';
+      try {
+        const res = await fetch('/api/users');
+        const data = await res.json();
+        elem.textContent = JSON.stringify(data, null, 2);
+        log('Fetched ' + (Array.isArray(data) ? data.length : 0) + ' users from MongoDB');
+      } catch (err) {
+        elem.textContent = 'Error: ' + err.message;
+        log('Load users failed: ' + err.message, true);
+      }
+    }
+
+    async function loadSwipes() {
+      const elem = document.getElementById('swipesList');
+      elem.textContent = 'Loading swipes…';
+      try {
+        const res = await fetch('/api/swipes');
+        const data = await res.json();
+        elem.textContent = JSON.stringify(data, null, 2);
+        log('Fetched ' + (Array.isArray(data) ? data.length : 0) + ' swipes from MongoDB');
+      } catch (err) {
+        elem.textContent = 'Error: ' + err.message;
+        log('Load swipes failed: ' + err.message, true);
+      }
+    }
+  </script>
+</body>
+</html>
